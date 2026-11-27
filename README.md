@@ -43,9 +43,10 @@ El proyecto fue desarrollado utilizando las siguientes tecnologías y herramient
 - **Github**: plataforma web utilizada para alojar el proyecto.
 - **pytest-check**: soft assertions, para ver todo lo que falla en una prueba sin que se detenga en el primer error.
 - **Reqres**: api con la que se realizan las pruebas de APIs.
+- **requests**: libreria para realizar peticiones GET, POST, PUT, PATCH y DELETE.
 
 ## Estructura del proyecto
-
+```
 Entrega/
 ├── tests/
 │   ├── test_api.py
@@ -68,7 +69,7 @@ Entrega/
 ├── logs/
 ├── conftest.py
 └── pytest.ini
-
+```
 ### Descripción de los archivos y carpetas
 
 **pytest.ini**
