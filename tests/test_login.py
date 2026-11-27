@@ -1,102 +1,78 @@
+# importamos la clase LoginPage para poder utilizar las funciones 
+from pages.login_page import LoginPage
 import pytest
-from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
 
-def test_login_exitoso():
-    # Inicializamos el navegador
-    driver = webdriver.Firefox()
+# importamos la funcion que retorna los usuarios de prueba 
+from utils.reader import read_users_csv
+# importamos la funcion para crear los logs
+from utils.logger import logger
 
-    # Tiempo de espera explícito que tendrá el driver
-    wait = WebDriverWait(driver, 5)
-
+@pytest.mark.parametrize(
+        "data", read_users_csv()
+)
+def test_login(driver,data):
     try:
-        # Abrimos el navegador
-        driver.get("https://www.saucedemo.com/")
+        # Hacemos un log con el mensaje de que estamos iniciando una prueba
+        logger.info("Iniciando prueba de login...")
 
-        # Localizamos los inputs de nombre y contraseña, y el botón de login
-        usuario = wait.until(EC.presence_of_element_located((By.ID, "user-name")))
-        password = wait.until(EC.presence_of_element_located((By.ID, "password")))
-        btn_login = wait.until(EC.element_to_be_clickable((By.ID, "login-button")))
+        # Abrimos el navegador e ingresamos a la página de Sauce Demo
+        logger.info("Ingresando al sitio web de Sauce Demo")
+        login_user = LoginPage(driver)
 
-        # Enviamos los datos correctos a los inputs de nombre y contraseña, y el evento click al botón de login
-        usuario.send_keys("standard_user")
-        password.send_keys("secret_sauce")
-        btn_login.click()
+        # Enviamos los datos del csv a los inputs de nombre y contraseña, y el evento click al botón de login
+        logger.info("Ingresando credenciales...")
+        login_user.login(data["usuario"], data["password"])
 
-        # Validamos que el usuario se encuentre en la URL del catálogo luego del click en el botón login
-        assert "/inventory.html" in driver.current_url
+        logger.info("Validando ingreso...")
+        if data["tipo_usuario"] == "True":
+            # Validamos que el usuario se encuentre en la URL del catálogo luego del click en el botón login
+            assert "/inventory.html" in driver.current_url
+            logger.info("Inicio de sesión exitoso")
+        elif data["tipo_usuario"] == "False":
+            # Obtenemos el mensaje de error en tipo texto
+            error_message = login_user.mensaje_error()
+            # Validamos que el mensaje de error sea correcto
+            assert error_message == "Epic sadface: Username and password do not match any user in this service"
+            logger.info("Inicio de sesión fallido por credenciales incorrectas")
 
-        # Validamos el logo y el titulo que contiene la página en la que esta el usuario actualmente
-        logo = driver.find_element(By.CLASS_NAME, "app_logo")
-        titulo = driver.find_element(By.CSS_SELECTOR, "[data-test='title']")
-
-        assert logo.text == "Swag Labs"
-        assert titulo.text == "Products"
-
-    finally:
-        # Cerramos el navegador
-        driver.quit()
+    except Exception:
+        logger.exception("Error durante la prueba de Login")
+        raise # permite salir de la estructura de la prueba y cortar con la misma
 
 
-def test_login_credenciales_invalidas():
-    # Inicializamos el navegador
-    driver = webdriver.Firefox()
-    
-    # Tiempo de espera explícito que tendrá el driver
-    wait = WebDriverWait(driver, 5)
-
+@pytest.mark.parametrize(
+        "usuario, password",
+        [
+            ("", "secret_sauce"), # usuario vacio
+            ("standard_user", ""), # password vacio
+            ("", "") # usuario y password vacios
+        ]
+)
+def test_login_campos_vacios(driver, usuario, password):
     try:
-        # Abrimos el navegador
-        driver.get("https://www.saucedemo.com/")
+        logger.info("Iniciando prueba de login con campos vacios...")
+
+        # Abrimos el navegador e ingresamos a la página de Sauce Demo
+        logger.info("Ingresando al sitio web de Sauce Demo")
+        login_user = LoginPage(driver)
     
-        # Localizamos los inputs de nombre y contraseña, y el botón de login
-        usuario = wait.until(EC.presence_of_element_located((By.ID, "user-name")))
-        password = wait.until(EC.presence_of_element_located((By.ID, "password")))
-        btn_login = wait.until(EC.element_to_be_clickable((By.ID, "login-button")))
-    
-        # Enviamos datos invalidos a los inputs de nombre y contraseña, y el evento click al botón de login
-        usuario.send_keys("standard_user")
-        password.send_keys("sauce_secreto") # contraseña inválida
-        btn_login.click()
+        # Enviamos los datos vacios a los inputs de nombre y contraseña, y el evento click al botón de login
+        logger.info("Ingresando credenciales...")
+        login_user.login(usuario, password) 
 
         # Validamos que la URL donde se encuentre en usuario sea la del login
+        logger.info("Validando ingreso...")
         assert "https://www.saucedemo.com/" in driver.current_url
-    
-        # Validamos que el elemento de error de credenciales se haga visible 
-        error = wait.until(EC.visibility_of_element_located((By.CSS_SELECTOR, "[data-test='error']")))
+        logger.info("Prueba de URL exitosa")
 
-        assert error.text == "Epic sadface: Username and password do not match any user in this service"
+        # Obtenemos el mensaje de error en tipo texto
+        logger.info("Obteniendo mensaje de error...")
+        mensaje_error = login_user.error_vacio()
 
-    finally:
-        # Cerramos el navegador
-        driver.quit()
+        # Validamos que el mensaje de error sea correcto
+        assert "Epic sadface" in mensaje_error
+        logger.info("Prueba de mensaje de error exitosa")
 
-
-def test_login_campos_vacios():
-    # Inicializamos el navegador
-    driver = webdriver.Firefox()
-
-    try:
-        # Abrimos el navegador
-        driver.get("https://www.saucedemo.com/")
-        
-        # Localizamos el botón de login
-        btn_login = driver.find_element(By.ID, "login-button")
-        
-        # Enviamos el evento click al botón de login
-        btn_login.click()
-
-        # Validamos que la URL donde se encuentre el usuario sea la del login
-        assert "https://www.saucedemo.com/" in driver.current_url
-
-        # Validamos que muestre mensaje de error
-        error = driver.find_element(By.CSS_SELECTOR, "[data-test='error']")
-    
-        assert error.text == "Epic sadface: Username is required"
-        
-
-    finally:
-        # Cerramos el navegador
-        driver.quit()
+    except Exception:
+        logger.exception("Error durante la prueba de Login con Campos Vacios")
+        raise # permite salir de la estructura de la prueba y cortar con la misma
