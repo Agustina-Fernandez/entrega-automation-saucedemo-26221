@@ -1,106 +1,60 @@
-import pytest
 from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+# Importaciones de pages
+from pages.inventory_page import InventoryPage
+from pages.login_page import LoginPage
+# Importaciones de utils
+from utils.logger import logger
 
-def test_visualizacion_productos():
-    # Inicializamos el navegador
-    driver = webdriver.Firefox()
-    
-    # Tiempo de espera explícito que tendrá el driver
-    wait = WebDriverWait(driver, 5)
-
+def test_visualizacion_products_y_elements(driver):
     try:
+        logger.info("Iniciando la prueba de inventario...")
         # MÓDULO LOGIN
-        # Abrimos el navegador
-        driver.get("https://www.saucedemo.com/")
-        
-        # Localizamos los inputs de nombre y contraseña, y el botón de login
-        usuario = wait.until(EC.presence_of_element_located((By.ID, "user-name")))
-        password = wait.until(EC.presence_of_element_located((By.ID, "password")))
-        btn_login = wait.until(EC.element_to_be_clickable((By.ID, "login-button")))
-        
-        # Enviamos los datos correctos a los inputs de nombre y contraseña, y el evento click al botón de login
-        usuario.send_keys("standard_user")
-        password.send_keys("secret_sauce")
-        btn_login.click()
-        
-        # Validamos que el usuario se encuentre en la URL del catálogo luego del click en el botón login
-        assert "/inventory.html" in driver.current_url
-        
-        # Validamos el logo y el titulo que contiene la página en la que esta el usuario actualmente
-        logo = driver.find_element(By.CLASS_NAME, "app_logo")
-        titulo = driver.find_element(By.CSS_SELECTOR, "[data-test='title']")
-        
-        assert logo.text == "Swag Labs"
-        assert titulo.text == "Products"
+        # Creamos el objeto de login y usamos la funcion de login con datos correctos para ingresar al inventario donde estan los productos
+        logger.info("Ingresando al sitio web de Sauce Demo")
+        login_page = LoginPage(driver)
 
-        # MÓDULO INVENTORY (CATÁLOGO)
-        # Buscamos la presencia de productos en el inventario
-        productos = wait.until(EC.presence_of_all_elements_located((By.CLASS_NAME, "inventory_item")))
+        # Ingresamos sesión con credenciales correctas
+        logger.info("Ingresando credenciales correctas...")
+        login_page.login("standard_user", "secret_sauce")
+        logger.info("Inicio de sesión exitoso")
 
-        # Sacamos la longitud de cuantos productos hay en el inventario
-        products = len(productos)
-        assert products > 0
+        # MÓDULO INVENTORY
+        # Creamos el objeto de inventario
+        logger.info("Ingresando al inventario de Sauce Demo...")
+        inventory_page = InventoryPage(driver)
 
-        # Imprimimos/listamos el nombre y precio del primer producto
-        primer_producto = productos[0]
+        # Validamos que el titulo y el logo sean correctos
+        logger.info("Validando que el logo y el titulo sean correctos...")
+        (logo, titulo) = inventory_page.obtener_titulo_y_logo()
 
-        nombre_producto = primer_producto.find_element(By.CLASS_NAME, "inventory_item_name")
-        precio_producto = primer_producto.find_element(By.CLASS_NAME, "inventory_item_price")
+        assert logo == "Swag Labs"
+        logger.info("Prueba de logo exitosa")
+        assert titulo == "Products"
+        logger.info("Prueba de titulo exitosa")
 
-        assert nombre_producto.text == "Sauce Labs Backpack"
-        assert precio_producto.text == "$29.99"
+        # Validamos que haya productos en el inventario
+        logger.info("Obteniendo productos del inventario...")
+        products = inventory_page.obtener_productos()
 
-    finally:
-        # Cerramos el navegador
-        driver.quit()
+        assert len(products) > 0
+        logger.info("Prueba de cantidad de productos mayor a 0 exitosa")
 
+        # Validamos el nombre y el precio del primer producto
+        logger.info("Validando nombre y precio del primer producto...")
+        assert inventory_page.obtener_nombre_primer_prod() == "Sauce Labs Backpack"
+        logger.info("Prueba de nombre exitosa")
+        assert inventory_page.obtener_precio_primer_prod() == "$29.99"
+        logger.info("Prueba de precio exitosa")
 
-def test_visualizacion_elementos():
-    # Inicializamos el navegador
-    driver = webdriver.Firefox()
-        
-    # Tiempo de espera explícito que tendrá el driver
-    wait = WebDriverWait(driver, 5)
-    
-    try:
-        # MÓDULO LOGIN
-        # Abrimos el navegador
-        driver.get("https://www.saucedemo.com/")
-            
-        # Localizamos los inputs de nombre y contraseña, y el botón de login
-        usuario = wait.until(EC.presence_of_element_located((By.ID, "user-name")))
-        password = wait.until(EC.presence_of_element_located((By.ID, "password")))
-        btn_login = wait.until(EC.element_to_be_clickable((By.ID, "login-button")))
-            
-        # Enviamos los datos correctos a los inputs de nombre y contraseña, y el evento click al botón de login
-        usuario.send_keys("standard_user")
-        password.send_keys("secret_sauce")
-        btn_login.click()
-            
-        # Validamos que el usuario se encuentre en la URL del catálogo luego del click en el botón login
-        assert "/inventory.html" in driver.current_url
-            
-        # Validamos el logo y el titulo que contiene la página en la que esta el usuario actualmente
-        logo = driver.find_element(By.CLASS_NAME, "app_logo")
-        titulo = driver.find_element(By.CSS_SELECTOR, "[data-test='title']")
-            
-        assert logo.text == "Swag Labs"
-        assert titulo.text == "Products"
-
-        # MÓDULO INVENTORY (CATÁLOGO)
         # Verificamos que los elementos importantes de la interfaz esten presentes (menú, filtro, icono carrito)
-        menu = driver.find_element(By.ID, "react-burger-menu-btn")
-        assert menu.is_displayed()
+        logger.info("Verificando que menu, filtro y carrito esten visibles...")
+        assert inventory_page.menu_visible()
+        logger.info("Prueba de menu exitosa")
+        assert inventory_page.filtro_visible()
+        logger.info("Prueba de filtro exitosa")
+        assert inventory_page.carrito_visible()
+        logger.info("Prueba de carrito exitosa")
 
-        filtro = driver.find_element(By.CLASS_NAME, "product_sort_container")
-        assert filtro.is_displayed()
-
-        icono_carrito = driver.find_element(By.CLASS_NAME, "shopping_cart_link")
-        assert icono_carrito.is_displayed()
-
-    finally:
-        # Cerramos el navegador
-        driver.quit()
+    except Exception:
+        logger.exception(f"Error durante la prueba de Inventario")
+        raise # permite salir de la estructura de la prueba y cortar con la misma
