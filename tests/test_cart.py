@@ -1,187 +1,69 @@
-import pytest
 from selenium import webdriver
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support.ui import WebDriverWait
-from selenium.webdriver.support import expected_conditions as EC
+# Importaciones de carpeta pages
+from pages.login_page import LoginPage
+from pages.inventory_page import InventoryPage
+from pages.cart_page import CartPage
+# Importaciones de carpeta utils
+from utils.reader import read_products_json
+from utils.logger import logger
 
-
-
-def test_agregar_producto_al_carrito():
-    # Inicializamos el navegador
-    driver = webdriver.Firefox()
-            
-    # Tiempo de espera explícito que tendrá el driver
-    wait = WebDriverWait(driver, 5)
-        
+def test_carrito(driver):
     try:
+        logger.info("Iniciando la prueba del carrito...")
         # MÓDULO LOGIN
-        # Abrimos el navegador
-        driver.get("https://www.saucedemo.com/")
-                
-        # Localizamos los inputs de nombre y contraseña, y el botón de login
-        usuario = wait.until(EC.presence_of_element_located((By.ID, "user-name")))
-        password = wait.until(EC.presence_of_element_located((By.ID, "password")))
-        btn_login = wait.until(EC.element_to_be_clickable((By.ID, "login-button")))
-                
-        # Enviamos los datos correctos a los inputs de nombre y contraseña, y el evento click al botón de login
-        usuario.send_keys("standard_user")
-        password.send_keys("secret_sauce")
-        btn_login.click()
-                
-        # Validamos que el usuario se encuentre en la URL del catálogo luego del click en el botón login
-        assert "/inventory.html" in driver.current_url
-                
-        # Validamos el logo y el titulo que contiene la página en la que esta el usuario actualmente
-        logo = driver.find_element(By.CLASS_NAME, "app_logo")
-        titulo = driver.find_element(By.CSS_SELECTOR, "[data-test='title']")
-                
-        assert logo.text == "Swag Labs"
-        assert titulo.text == "Products"
-    
-        # MÓDULO INVENTORY (CATÁLOGO)
-        # Buscamos la presencia de productos en el inventario
-        productos = wait.until(EC.presence_of_all_elements_located((By.CLASS_NAME, "inventory_item")))
+        # Creamos el objeto login e ingresamos a la página de Sauce Demo
+        logger.info("Ingresando al sitio web de Sauce Demo")
+        login_page = LoginPage(driver)
 
-        # Sacamos la longitud de cuantos productos hay en el inventario
-        products = len(productos)
-        assert products > 0
+        # Ingresamos las credenciales correctas
+        logger.info("Ingresando credenciales correctas...")
+        login_page.login("standard_user", "secret_sauce")
+        logger.info("Inicio de sesión exitoso")
 
-        # Identificamos el botón de agregar al carrito (del primer producto)
-        add_cart = driver.find_element(By.ID, "add-to-cart-sauce-labs-backpack")
+        # MÓDULO INVENTORY
+        # Creamos el objeto de inventario
+        logger.info("Ingresando al inventario de Sauce Demo...")
+        inventory_page = InventoryPage(driver)
 
-        # Hacemos el evento click en ese botón de agregar al carrito
-        add_cart.click()
+        # Buscamos el primer producto del inventario
+        logger.info("Obteniendo el primer producto del JSON...")
+        producto = read_products_json()[0]
 
-        # Verificamos que el producto se haya añadido al carrito
-        badge = wait.until(EC.visibility_of_element_located((By.CLASS_NAME, "shopping_cart_badge")))
+        # Añadimos el primer producto al carrito
+        logger.info("Agregando el producto al carrito")
+        inventory_page.agregar_producto(producto['nombre'])
 
-        assert badge.text == "1"
+        # Validamos que el contador del carrito haya aumentado
+        logger.info("Validando incremento del contador del carrito")
+        assert inventory_page.obtener_contador_carrito() == "1"
+        logger.info("Contador del carrito aumentado correctamente")
 
-        print(f"Se ha añadido el producto al carrito correctamente")
+        # Vamos al carrito a revisar que este el producto agregado
+        logger.info("Ingresando al carrito para ver el producto...")
+        inventory_page.ir_al_carrito()
 
-    finally:
-        # Cerramos el navegador
-        driver.quit()
+        # MÓDULO CARRITO
+        # Creamos el objeto de carrito
+        cart_page = CartPage(driver)
 
+        # Validamos que el nombre del producto que esta en el carrito sea el mismo que obtuvimos en el JSON
+        logger.info("Validando nombre del producto del carrito contra el de JSON...")
+        assert cart_page.obtener_nombre_producto() == producto['nombre']
+        logger.info("Nombre validado correctamente")
 
-def test_verificar_item_carrito():
-    # Inicializamos el navegador
-    driver = webdriver.Firefox()
-                
-    # Tiempo de espera explícito que tendrá el driver
-    wait = WebDriverWait(driver, 5)
-            
-    try:
-        # MÓDULO LOGIN
-        # Abrimos el navegador
-        driver.get("https://www.saucedemo.com/")
-                    
-        # Localizamos los inputs de nombre y contraseña, y el botón de login
-        usuario = wait.until(EC.presence_of_element_located((By.ID, "user-name")))
-        password = wait.until(EC.presence_of_element_located((By.ID, "password")))
-        btn_login = wait.until(EC.element_to_be_clickable((By.ID, "login-button")))
-                    
-        # Enviamos los datos correctos a los inputs de nombre y contraseña, y el evento click al botón de login
-        usuario.send_keys("standard_user")
-        password.send_keys("secret_sauce")
-        btn_login.click()
-                    
-        # Validamos que el usuario se encuentre en la URL del catálogo luego del click en el botón login
-        assert "/inventory.html" in driver.current_url
-                    
-        # Validamos el logo y el titulo que contiene la página en la que esta el usuario actualmente
-        logo = driver.find_element(By.CLASS_NAME, "app_logo")
-        titulo = driver.find_element(By.CSS_SELECTOR, "[data-test='title']")
-                    
-        assert logo.text == "Swag Labs"
-        assert titulo.text == "Products"
-        
-        # MÓDULO INVENTORY (CATÁLOGO)
-        # Buscamos la presencia de productos en el inventario
-        productos = wait.until(EC.presence_of_all_elements_located((By.CLASS_NAME, "inventory_item")))
-    
-        # Sacamos la longitud de cuantos productos hay en el inventario
-        products = len(productos)
-        assert products > 0
-    
-        # Identificamos el botón de agregar al carrito (del primer producto)
-        add_cart = driver.find_element(By.ID, "add-to-cart-sauce-labs-backpack")
-    
-        # Hacemos el evento click en ese botón de agregar al carrito
-        add_cart.click()
-    
-        # Verificamos que el producto este en el carrito
-        carrito = driver.find_element(By.CLASS_NAME, "shopping_cart_link")
-        carrito.click()
+        # Validamos que el precio del producto que esta en el carrito sea el mismo que del JSON
+        logger.info("Validando precio del producto del carrito contra el de JSON...")
+        assert cart_page.obtener_precio_producto() == producto['precio']
+        logger.info("Precio validado correctamente")
 
-        assert "/cart.html" in driver.current_url # Verificamos que nos lleve a la URL del carrito
+        # Eliminamos el producto
+        logger.info("Eliminando el producto del carrito...")
+        cart_page.eliminar_producto()
 
-        producto = wait.until(EC.visibility_of_element_located((By.CLASS_NAME, "cart_item")))
-        print("El producto esta visible en el carrito")
-    
-    finally:
-        # Cerramos el navegador
-        driver.quit()
+        # Validamos que el producto ya no este en el carrito
+        assert cart_page.producto_eliminado()
+        logger.info("Producto eliminado del carrito correctamente")
 
-
-def test_eliminar_producto_del_carrito():
-    # Inicializamos el navegador
-    driver = webdriver.Firefox()
-                
-    # Tiempo de espera explícito que tendrá el driver
-    wait = WebDriverWait(driver, 5)
-            
-    try:
-        # MÓDULO LOGIN
-        # Abrimos el navegador
-        driver.get("https://www.saucedemo.com/")
-                    
-        # Localizamos los inputs de nombre y contraseña, y el botón de login
-        usuario = wait.until(EC.presence_of_element_located((By.ID, "user-name")))
-        password = wait.until(EC.presence_of_element_located((By.ID, "password")))
-        btn_login = wait.until(EC.element_to_be_clickable((By.ID, "login-button")))
-                    
-        # Enviamos los datos correctos a los inputs de nombre y contraseña, y el evento click al botón de login
-        usuario.send_keys("standard_user")
-        password.send_keys("secret_sauce")
-        btn_login.click()
-                    
-        # Validamos que el usuario se encuentre en la URL del catálogo luego del click en el botón login
-        assert "/inventory.html" in driver.current_url
-                    
-        # Validamos el logo y el titulo que contiene la página en la que esta el usuario actualmente
-        logo = driver.find_element(By.CLASS_NAME, "app_logo")
-        titulo = driver.find_element(By.CSS_SELECTOR, "[data-test='title']")
-                    
-        assert logo.text == "Swag Labs"
-        assert titulo.text == "Products"
-        
-        # MÓDULO INVENTORY (CATÁLOGO)
-        # Buscamos la presencia de productos en el inventario
-        productos = wait.until(EC.presence_of_all_elements_located((By.CLASS_NAME, "inventory_item")))
-    
-        # Sacamos la longitud de cuantos productos hay en el inventario
-        products = len(productos)
-        assert products > 0
-    
-        # Identificamos el botón de agregar al carrito (del primer producto)
-        add_cart = driver.find_element(By.ID, "add-to-cart-sauce-labs-backpack")
-    
-        # Hacemos el evento click en ese botón de agregar al carrito
-        add_cart.click()
-    
-        # Verificamos que el producto se haya añadido al carrito
-        badge = wait.until(EC.visibility_of_element_located((By.CLASS_NAME, "shopping_cart_badge")))
-    
-        assert badge.text == "1"
-
-        # Ubicamos el botón de remove del primer producto para eliminarlo del carrito
-        remove = driver.find_element(By.ID, "remove-sauce-labs-backpack")
-        remove.click()
-
-        # Verificamos que se haya eliminado de carrito
-        contador = wait.until(EC.invisibility_of_element_located((By.CLASS_NAME, "shopping_cart_badge")))
-
-    finally:
-        # Cerramos el navegador
-        driver.quit()
+    except Exception:
+        logger.exception(f"Error durante la prueba de Carrito")
+        raise # permite salir de la estructura de la prueba y cortar con la misma
