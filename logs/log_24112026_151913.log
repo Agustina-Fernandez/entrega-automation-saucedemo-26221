@@ -1,0 +1,32 @@
+2026-11-24 15:19:20,322 INFO talento_tech - Iniciando la prueba del carrito...
+2026-11-24 15:19:20,322 INFO talento_tech - Ingresando al sitio web de Sauce Demo
+2026-11-24 15:19:20,322 INFO talento_tech - Ingresando credenciales correctas...
+2026-11-24 15:19:21,004 INFO talento_tech - Inicio de sesión exitoso
+2026-11-24 15:19:21,004 INFO talento_tech - Ingresando al inventario de Sauce Demo...
+2026-11-24 15:19:21,004 INFO talento_tech - Obteniendo el primer producto del JSON...
+2026-11-24 15:19:21,005 INFO talento_tech - Agregando el producto al carrito
+2026-11-24 15:19:21,337 INFO talento_tech - Validando incremento del contador del carrito
+2026-11-24 15:19:21,466 INFO talento_tech - Contador del carrito aumentado correctamente
+2026-11-24 15:19:21,466 INFO talento_tech - Ingresando al carrito para ver el producto...
+2026-11-24 15:19:21,542 INFO talento_tech - Validando nombre del producto del carrito contra el de JSON...
+2026-11-24 15:19:21,560 INFO talento_tech - Nombre validado correctamente
+2026-11-24 15:19:21,561 INFO talento_tech - Validando precio del producto del carrito contra el de JSON...
+2026-11-24 15:19:21,581 INFO talento_tech - Precio validado correctamente
+2026-11-24 15:19:21,581 INFO talento_tech - Eliminando el producto del carrito...
+2026-11-24 15:19:26,737 ERROR talento_tech - Error durante la prueba de Carrito
+Traceback (most recent call last):
+  File "C:\Users\agust\OneDrive\Documentos\talento_tech\qa-automation\entrega-final-automation-26221\tests\test_cart.py", line 65, in test_carrito
+    assert inventory_page.obtener_contador_carrito() == "0"
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\agust\OneDrive\Documentos\talento_tech\qa-automation\entrega-final-automation-26221\pages\inventory_page.py", line 69, in obtener_contador_carrito
+    contador = self.wait.until(EC.visibility_of_element_located((By.CLASS_NAME,"shopping_cart_badge"))).text
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\agust\AppData\Local\Programs\Python\Python313\Lib\site-packages\selenium\webdriver\support\wait.py", line 121, in until
+    raise TimeoutException(message, screen, stacktrace)
+selenium.common.exceptions.TimeoutException: Message: 
+Stacktrace:
+RemoteError@chrome://remote/content/shared/RemoteError.sys.mjs:14:8
+WebDriverError@chrome://remote/content/shared/webdriver/Errors.sys.mjs:169:5
+NoSuchElementError@chrome://remote/content/shared/webdriver/Errors.sys.mjs:538:5
+findElement@chrome://remote/content/marionette/driver.sys.mjs:1109:13
+

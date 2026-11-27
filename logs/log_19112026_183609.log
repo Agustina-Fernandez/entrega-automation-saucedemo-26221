@@ -1,0 +1,14 @@
+2026-11-19 18:36:15,961 INFO talento_tech - Iniciando la prueba del carrito...
+2026-11-19 18:36:16,036 INFO talento_tech - Ingresando al sitio web de Sauce Demo
+2026-11-19 18:36:16,037 INFO talento_tech - Ingresando credenciales correctas...
+2026-11-19 18:36:16,178 INFO talento_tech - Inicio de sesión exitoso
+2026-11-19 18:36:16,179 INFO talento_tech - Ingresando al inventario de Sauce Demo...
+2026-11-19 18:36:16,179 INFO talento_tech - Obteniendo el primer producto del JSON...
+2026-11-19 18:36:16,288 INFO talento_tech - Agregando el producto al carrito
+2026-11-19 18:36:16,358 INFO talento_tech - Validando incremento del contador del carrito
+2026-11-19 18:36:16,385 ERROR talento_tech - Error durante la prueba de Carrito
+Traceback (most recent call last):
+  File "C:\Users\agust\OneDrive\Documentos\talento_tech\qa-automation\entrega-final-automation-26221\tests\test_cart.py", line 38, in test_carrito
+    assert inventory_page.obtener_contador_carrito == "1"
+AssertionError: assert obtener_contador_carrito == '1'
+ +  where obtener_contador_carrito = <pages.inventory_page.InventoryPage object at 0x0000022D7997B230>.obtener_contador_carrito
