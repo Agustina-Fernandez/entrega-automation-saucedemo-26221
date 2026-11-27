@@ -100,6 +100,7 @@ Carpeta donde se almacenan los archivos de logs por cada ejecución, con fecha y
 Carpeta que contiene el archivo **reporte.html**, generado por Pytest mediante pytest-html, con el resultado de la ejecución de las pruebas. Cuenta con una carpeta `screenshots` donde se almacenan las capturas de pantalla de las pruebas que fallaron.
 
 > Las carpetas `__pycache__` y `.pytest_cache` se crean automáticamente al ejecutar pytest.
+> La carpeta `screenshots` se crea automáticamente cuando una prueba falla.
 
 ## Requisitos previos
 
