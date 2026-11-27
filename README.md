@@ -139,7 +139,7 @@ pip install pytest-check
 Para instalar la herramienta para hacer pruebas de APIs:
 
 ```bash
-pip install request
+pip install requests
 ```
 
 ## Ejecución de las pruebas
