@@ -1,4 +1,4 @@
-# Preentrega – Automatización QA
+# Entrega – Automatización QA
 
 ## Propósito del proyecto
 
